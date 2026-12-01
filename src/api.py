@@ -1,12 +1,4 @@
-"""Palier 3 : API REST d'alerte pollution PM10 à Marseille.
 
-Un seul endpoint : GET /alerte
-  -> lit en base les dernières données, prévoit le PM10 de demain,
-     répond en JSON : date, PM10 prévu, booléen « pic ».
-
-Lancement : uvicorn api:app --app-dir src --reload
-Puis       : http://127.0.0.1:8000/alerte   (documentation : http://127.0.0.1:8000/docs)
-"""
 import logging
 from datetime import date, timedelta
 from pathlib import Path
@@ -29,7 +21,7 @@ app = FastAPI(
     version="1.0",
 )
 
-# Le modèle est chargé une seule fois, au démarrage de l'API.
+
 try:
     MODELE = joblib.load(MODEL_PATH)
 except FileNotFoundError:
@@ -57,7 +49,6 @@ def alerte():
         return erreur(500, "Modèle de prévision introuvable",
                       "Lancer « python src/train_model.py » pour le créer.")
 
-    # 1) Dernières données en base (aujourd'hui et la veille suffisent)
     try:
         conn = db.connect()
         try:
@@ -78,31 +69,22 @@ def alerte():
     ligne = table.loc[[dernier_jour]]
     jour_prevu = (dernier_jour + pd.Timedelta(days=1)).date()
 
-    # 2) Prévision : modèle principal si la météo de demain est disponible, sinon secours
     try:
         for col, valeur in prevision_meteo(jour_prevu).items():
             ligne[col] = valeur
         X = ligne[MODELE["features_principal"]]
         pm10_prevu = float(X["pm10"].iloc[0] + MODELE["principal"].predict(X)[0])
-        modele = "forêt aléatoire + prévision météo du lendemain"
     except Exception as exc:
         log.warning("Prévision météo indisponible (%s) : modèle de secours", exc)
         X = ligne[MODELE["features_secours"]]
         pm10_prevu = float(MODELE["secours"].predict(X)[0])
-        modele = "régression linéaire (secours : prévision météo indisponible)"
 
-    seuil = MODELE["seuil_pic"]
-    reponse = {
+    if jour_prevu <= date.today():
+        log.warning("Collecte en retard : dernières données du %s", dernier_jour.date())
+
+    # Réponse : date prévue, PM10 moyen prévu (µg/m³), pic si > seuil (30 µg/m³)
+    return {
         "date": jour_prevu.isoformat(),
         "pm10_prevu": round(pm10_prevu, 1),
-        "pic": pm10_prevu > seuil,
-        "seuil_pic": seuil,
-        "unite": "µg/m³",
-        "ville": "Marseille",
-        "donnees_du": dernier_jour.date().isoformat(),
-        "modele": modele,
+        "pic": pm10_prevu > MODELE["seuil_pic"],
     }
-    if jour_prevu <= date.today():
-        reponse["avertissement"] = (f"Dernières données en base : {reponse['donnees_du']}. "
-                                    "La prévision ne porte pas sur demain : la collecte est en retard.")
-    return reponse

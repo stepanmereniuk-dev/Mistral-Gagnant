@@ -50,14 +50,11 @@ uvicorn api:app --app-dir src --port 8000        # lance l'API
 {
   "date": "2026-12-02",
   "pm10_prevu": 15.9,
-  "pic": false,
-  "seuil_pic": 30,
-  "unite": "µg/m³",
-  "ville": "Marseille",
-  "donnees_du": "2026-12-01",
-  "modele": "forêt aléatoire + prévision météo du lendemain"
+  "pic": false
 }
 ```
+
+`pm10_prevu` : PM10 moyen prévu pour la journée, en µg/m³. `pic` : `true` si > 30 µg/m³.
 
 - **Modèle principal** : forêt aléatoire avec la prévision météo Open-Meteo du lendemain.
 - **Modèle de secours** : régression linéaire, si la prévision météo est indisponible.

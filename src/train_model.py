@@ -1,13 +1,3 @@
-"""Palier 3 : entraîne le modèle de prévision du PM10 et le sauvegarde avec joblib.
-
-Deux modèles sont sauvegardés dans models/pm10_model.joblib :
-- principal : forêt aléatoire + météo du lendemain (meilleur modèle du Palier 2),
-  qui prédit la variation du PM10 (demain - aujourd'hui) ;
-- secours : régression linéaire sans météo du lendemain, utilisée par l'API
-  si la prévision météo Open-Meteo est indisponible.
-
-Usage : python src/train_model.py
-"""
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,7 +28,6 @@ def main() -> None:
     table = construire_table(charger_jours(conn)).dropna()
     conn.close()
 
-    # 1) Contrôle sur les 3 derniers mois (même découpage temporel que le notebook)
     debut_test = table.index.max() - pd.DateOffset(months=3)
     train, test = table[table.index <= debut_test], table[table.index > debut_test]
     principal, secours = entrainer(train)
@@ -49,9 +38,14 @@ def main() -> None:
     }
     print(f"MAE sur {len(test)} jours de test : " + ", ".join(f"{k} {v:.2f}" for k, v in mae.items()))
 
-    # 2) Modèle final : réentraîné sur tout l'historique disponible
     principal, secours = entrainer(table)
     MODEL_PATH.parent.mkdir(exist_ok=True)
+    
+    
+    
+    
+    
+    
     joblib.dump({
         "principal": principal,
         "secours": secours,

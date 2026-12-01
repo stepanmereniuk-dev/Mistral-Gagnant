@@ -1,8 +1,3 @@
-"""Chargement initial : 12 mois d'historique (start_date / end_date).
-
-Usage : python src/fetch_services.py            -> 365 derniers jours
-        python src/fetch_services.py 2025-01-01  -> depuis une date donnée
-"""
 import sys
 from datetime import date, timedelta
 
