@@ -1,17 +1,19 @@
-import os
+"""Chargement initial : 12 mois d'historique (start_date / end_date).
+
+Usage : python src/fetch_services.py            -> 365 derniers jours
+        python src/fetch_services.py 2025-01-01  -> depuis une date donnée
+"""
+import sys
 from datetime import date, timedelta
 
-import requests
-from dotenv import load_dotenv
-
-load_dotenv()
+import etl
 
 
-def fetch_services():
-    today = date.today()
-    year_ago = today - timedelta(days=365)
-    url = os.getenv("API_UPL")
-    response = requests.get(url, params={"start_date": year_ago, "end_date": today})
-    return response.json()
+def main() -> int:
+    end = date.today() - timedelta(days=1)
+    start = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else end - timedelta(days=365)
+    return 0 if etl.run("backfill", start, end) else 1
 
-fetch_services()
+
+if __name__ == "__main__":
+    sys.exit(main())
