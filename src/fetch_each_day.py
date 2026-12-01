@@ -1,8 +1,4 @@
-"""Collecte quotidienne : récupère les données de la veille et les insère sans doublon.
 
-Usage : python src/fetch_each_day.py             -> la veille
-        python src/fetch_each_day.py 2026-11-28  -> un jour précis
-"""
 import sys
 from datetime import date, timedelta
 

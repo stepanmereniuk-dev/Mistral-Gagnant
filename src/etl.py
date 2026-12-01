@@ -1,4 +1,3 @@
-"""Logique commune : récupérer une période, l'insérer, journaliser le résultat."""
 import logging
 import sys
 from datetime import date

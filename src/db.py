@@ -1,13 +1,10 @@
-"""Connexion PostgreSQL (Neon), création des tables et insertion sans doublon."""
 import os
 from pathlib import Path
-
 import psycopg2
 from psycopg2.extras import execute_values
 from dotenv import load_dotenv
 
 load_dotenv()
-
 SCHEMA_FILE = Path(__file__).resolve().parent.parent / "sql" / "schema.sql"
 
 
@@ -23,9 +20,7 @@ def create_tables(conn) -> None:
         cur.execute(SCHEMA_FILE.read_text(encoding="utf-8"))
     conn.commit()
 
-
 def upsert_air(conn, rows: list[tuple]) -> int:
-    """INSERT ... ON CONFLICT : une heure déjà présente est mise à jour, jamais dupliquée."""
     if not rows:
         return 0
     with conn.cursor() as cur:
@@ -75,7 +70,7 @@ def start_run(conn, run_type: str, start, end) -> int:
 
 def finish_run(conn, run_id: int, status: str, air_rows=None, weather_rows=None,
                error_message=None) -> None:
-    conn.rollback()  # au cas où une transaction aurait échoué
+    conn.rollback() 
     with conn.cursor() as cur:
         cur.execute("""
             UPDATE etl_runs SET finished_at = now(), status = %s,
