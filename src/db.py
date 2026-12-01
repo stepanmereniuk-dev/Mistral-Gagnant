@@ -12,7 +12,8 @@ def connect():
     url = os.getenv("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL manquant (fichier .env ou secret GitHub)")
-    return psycopg2.connect(url)
+    # connect_timeout : si la base ne répond pas, on échoue vite au lieu de bloquer
+    return psycopg2.connect(url, connect_timeout=10)
 
 
 def create_tables(conn) -> None:
